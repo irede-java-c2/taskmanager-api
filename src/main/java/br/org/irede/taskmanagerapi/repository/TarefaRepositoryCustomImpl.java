@@ -19,22 +19,22 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 public class TarefaRepositoryCustomImpl implements TarefaRepositoryCustom {
-    
+
     @PersistenceContext
     private EntityManager entityManager;
 
     @Override
     public Page<Tarefa> buscarComFiltros(TarefaFiltro filtro, Pageable pageable) {
-        
+
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        
+
         //Consulta de dados da pagina
         CriteriaQuery<Tarefa> consulta = cb.createQuery(Tarefa.class);
         Root<Tarefa> tarefa = consulta.from(Tarefa.class);
         consulta.select(tarefa);
         consulta.where(montarCondicoes(cb, tarefa, filtro));
         consulta.orderBy(montarOrdenacao(cb, tarefa, pageable.getSort()));
-        
+
         TypedQuery<Tarefa> query = entityManager.createQuery(consulta);
         query.setFirstResult((int) pageable.getOffset());
         query.setMaxResults(pageable.getPageSize());
@@ -48,20 +48,24 @@ public class TarefaRepositoryCustomImpl implements TarefaRepositoryCustom {
         Long total = entityManager.createQuery(contagem).getSingleResult();
 
         return new PageImpl<>(conteudo, pageable, total);
-        
+
     }
 
     private Predicate[] montarCondicoes(CriteriaBuilder cb, Root<Tarefa> tarefa, TarefaFiltro filtro) {
         List<Predicate> condicoes = new ArrayList<>();
-        
-        if(filtro.getPrioridade() != null){
+
+        if (filtro.getPrioridade() != null) {
             condicoes.add(cb.equal(tarefa.get("prioridade"), filtro.getPrioridade()));
         }
-        
-        if(filtro.getUsuarioId() != null){
+
+        if (filtro.getUsuarioId() != null) {
             condicoes.add(cb.equal(tarefa.get("usuario").get("id"), filtro.getUsuarioId()));
         }
-        
+
+        if (filtro.getConcluida() != null) {
+            condicoes.add(cb.equal(tarefa.get("concluida"), filtro.getConcluida()));
+        }
+
         return condicoes.toArray(new Predicate[0]);
     }
 
@@ -80,5 +84,5 @@ public class TarefaRepositoryCustomImpl implements TarefaRepositoryCustom {
         }
         return ordens;
     }
-    
+
 }
