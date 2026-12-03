@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -68,6 +69,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RegraNegocioException.class)
     public ResponseEntity<ErroResponse> regraNegocio(RegraNegocioException ex, HttpServletRequest req) {
         return responder(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), List.of(), req);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> conflito(DataIntegrityViolationException ex, HttpServletRequest req) {
+        log.warn("Violação de integridade em {}", req.getRequestURI(), ex);
+        return responder(HttpStatus.CONFLICT, "Violação de integridade dos dados", List.of(), req);
     }
 
     @ExceptionHandler(Exception.class)
