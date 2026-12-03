@@ -5,12 +5,15 @@ import br.org.irede.taskmanagerapi.dto.TarefaResponseDTO;
 import br.org.irede.taskmanagerapi.exception.RegraNegocioException;
 import br.org.irede.taskmanagerapi.exception.TarefaNaoEncontradaException;
 import br.org.irede.taskmanagerapi.exception.UsuarioNaoEncontradoException;
+import br.org.irede.taskmanagerapi.filtro.TarefaFiltro;
 import br.org.irede.taskmanagerapi.model.Tarefa;
 import br.org.irede.taskmanagerapi.model.Usuario;
 import br.org.irede.taskmanagerapi.repository.TarefaRepository;
 import br.org.irede.taskmanagerapi.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,8 +29,18 @@ public class TarefaService {
     }
 
     @Transactional(readOnly = true)
-    public List<TarefaResponseDTO> listar() {
-        return tarefaRepository.findAll().stream().map(TarefaResponseDTO::de).toList();
+    public Page<TarefaResponseDTO> listar(TarefaFiltro filtro, Pageable pageable) {
+        return tarefaRepository.buscarComFiltros(filtro, pageable).map(TarefaResponseDTO::de);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TarefaResponseDTO> listarPorUsuario(Long usuarioId) {
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new UsuarioNaoEncontradoException(usuarioId);
+        }
+
+        return tarefaRepository.findByUsuarioId(usuarioId).stream()
+                .map(TarefaResponseDTO::de).toList();
     }
 
     @Transactional(readOnly = true)
@@ -57,6 +70,13 @@ public class TarefaService {
     public TarefaResponseDTO atualizar(Long id, TarefaRequestDTO dados) {
         Tarefa tarefa = buscarTarefa(id);
         dados.copiarPara(tarefa);
+        return TarefaResponseDTO.de(tarefa);
+    }
+
+    @Transactional
+    public TarefaResponseDTO alterarConclusao(Long id, boolean concluida) {
+        Tarefa tarefa = buscarTarefa(id);
+        tarefa.setConcluida(concluida);
         return TarefaResponseDTO.de(tarefa);
     }
 
