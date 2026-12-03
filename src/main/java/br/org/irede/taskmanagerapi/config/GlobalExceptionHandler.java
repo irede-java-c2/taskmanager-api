@@ -2,11 +2,13 @@ package br.org.irede.taskmanagerapi.config;
 
 import br.org.irede.taskmanagerapi.exception.ErroResponse;
 import br.org.irede.taskmanagerapi.exception.RecursoNaoEncontradoException;
+import br.org.irede.taskmanagerapi.exception.RegraNegocioException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -62,6 +64,17 @@ public class GlobalExceptionHandler {
             HttpServletRequest req) {
         return responder(HttpStatus.METHOD_NOT_ALLOWED,
                 "Método " + ex.getMethod() + " não é aceito nesta rota", List.of(), req);
+    }
+
+    @ExceptionHandler(RegraNegocioException.class)
+    public ResponseEntity<ErroResponse> regraNegocio(RegraNegocioException ex, HttpServletRequest req) {
+        return responder(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), List.of(), req);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> conflito(DataIntegrityViolationException ex, HttpServletRequest req) {
+        log.warn("Violação de integridade em {}", req.getRequestURI(), ex);
+        return responder(HttpStatus.CONFLICT, "Violação de integridade dos dados", List.of(), req);
     }
 
     @ExceptionHandler(Exception.class)
