@@ -2,6 +2,7 @@ package br.org.irede.taskmanagerapi.config;
 
 import br.org.irede.taskmanagerapi.exception.ErroResponse;
 import br.org.irede.taskmanagerapi.exception.RecursoNaoEncontradoException;
+import br.org.irede.taskmanagerapi.exception.RegraNegocioException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
@@ -62,6 +63,11 @@ public class GlobalExceptionHandler {
             HttpServletRequest req) {
         return responder(HttpStatus.METHOD_NOT_ALLOWED,
                 "Método " + ex.getMethod() + " não é aceito nesta rota", List.of(), req);
+    }
+
+    @ExceptionHandler(RegraNegocioException.class)
+    public ResponseEntity<ErroResponse> regraNegocio(RegraNegocioException ex, HttpServletRequest req) {
+        return responder(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), List.of(), req);
     }
 
     @ExceptionHandler(Exception.class)
