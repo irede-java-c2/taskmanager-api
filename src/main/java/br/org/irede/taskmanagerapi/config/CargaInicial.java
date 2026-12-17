@@ -9,6 +9,7 @@ import br.org.irede.taskmanagerapi.repository.TarefaRepository;
 import br.org.irede.taskmanagerapi.repository.UsuarioRepository;
 import java.time.LocalDate;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,11 +18,14 @@ public class CargaInicial implements CommandLineRunner {
     private final TarefaRepository tarefaRepository;
     private final UsuarioRepository usuarioRepository;
     private final EtiquetaRepository etiquetaRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CargaInicial(TarefaRepository tarefaRepository, UsuarioRepository usuarioRepository, EtiquetaRepository etiquetaRepository) {
+    public CargaInicial(TarefaRepository tarefaRepository, UsuarioRepository usuarioRepository, EtiquetaRepository etiquetaRepository,
+            PasswordEncoder passwordEncoder) {
         this.tarefaRepository = tarefaRepository;
         this.usuarioRepository = usuarioRepository;
         this.etiquetaRepository = etiquetaRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -29,9 +33,11 @@ public class CargaInicial implements CommandLineRunner {
         Etiqueta estudo = etiquetaRepository.save(new Etiqueta("Estudo"));
         Etiqueta trabalho = etiquetaRepository.save(new Etiqueta("Trabalho"));
         Etiqueta urgente = etiquetaRepository.save(new Etiqueta("Urgente"));
+        
+        String senha = passwordEncoder.encode("123456");
 
-        Usuario ana = new Usuario("Ana Souza", "ana@email.com", "123456");
-        Usuario bruno = new Usuario("Bruno Lima", "bruno@email.com", "123456");
+        Usuario ana = new Usuario("Ana Souza", "ana@email.com", senha);
+        Usuario bruno = new Usuario("Bruno Lima", "bruno@email.com", senha);
 
         // Tarefas da Ana (ids 1, 2 e 3)
         Tarefa t1 = new Tarefa("Estudar JPA", "Revisar @Entity e @Id", Prioridade.ALTA);
@@ -73,7 +79,7 @@ public class CargaInicial implements CommandLineRunner {
         usuarioRepository.save(ana);
         usuarioRepository.save(bruno);
 
-        Usuario leo = new Usuario("Leo", "leo@email.com", "123");
+        Usuario leo = new Usuario("Leo", "leo@email.com", senha);
         Tarefa t7 = new Tarefa("Configurar Lombok", "Adicionar lib ao projeto", Prioridade.MEDIA);
         t7.adicionarEtiqueta(trabalho);
         leo.adicionarTarefa(t7);

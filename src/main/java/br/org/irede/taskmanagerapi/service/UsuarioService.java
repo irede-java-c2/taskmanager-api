@@ -6,6 +6,7 @@ import br.org.irede.taskmanagerapi.exception.UsuarioNaoEncontradoException;
 import br.org.irede.taskmanagerapi.model.Usuario;
 import br.org.irede.taskmanagerapi.repository.UsuarioRepository;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;//auxilia na criptografia
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -32,6 +36,7 @@ public class UsuarioService {
     public UsuarioResponseDTO criar(UsuarioRequestDTO dados) {
         Usuario usuario = new Usuario();
         dados.copiarPara(usuario);
+        usuario.setSenha(passwordEncoder.encode(dados.senha()));
         Usuario salva = usuarioRepository.save(usuario);
 
         return UsuarioResponseDTO.de(salva);
@@ -41,6 +46,7 @@ public class UsuarioService {
     public UsuarioResponseDTO atualizar(Long id, UsuarioRequestDTO dados) {
         Usuario usuario = buscarUsuario(id);
         dados.copiarPara(usuario);
+        usuario.setSenha(passwordEncoder.encode(dados.senha()));
         return UsuarioResponseDTO.de(usuario);
     }
 
