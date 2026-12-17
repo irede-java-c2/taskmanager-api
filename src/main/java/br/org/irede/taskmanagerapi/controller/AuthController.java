@@ -3,6 +3,7 @@ package br.org.irede.taskmanagerapi.controller;
 import br.org.irede.taskmanagerapi.dto.LoginRequestDTO;
 import br.org.irede.taskmanagerapi.dto.TokenResponseDTO;
 import br.org.irede.taskmanagerapi.security.JwtService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
+@SecurityRequirements
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
