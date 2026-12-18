@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import br.org.irede.taskmanagerapi.model.Tarefa;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,5 +18,7 @@ public interface TarefaRepository extends JpaRepository<Tarefa, Long>, TarefaRep
     
     @Query("SELECT t.prioridade, COUNT(t) FROM Tarefa t GROUP BY t.prioridade ORDER BY t.prioridade")
     List<Object[]> contarPorPrioridade();
+
+    public Optional<Tarefa> findByIdAndUsuarioEmail(Long id, String email);
     
 }
